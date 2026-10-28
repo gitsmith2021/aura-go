@@ -55,12 +55,19 @@ To log in without SMS, add these under **Supabase Dashboard → Authentication �
 | 919000000014 | Thendral rider Ravi |
 | 919000000021 / 22 | Customers Priya / Arun |
 
+### Web app (admin + merchant)
+
+`pnpm dev:web` → http://localhost:3000 → sign in with a staff mobile number.
+Merchant: Live orders · Riders · Menu · Branch settings · Deliveries report. Admin: Overview · Orders · Restaurants · Staff · Riders · Refunds · Settlements · Reports · Banners · Fees.
+Phone login needs the one-time Supabase setup in `docs/api.md` → *Phone login*.
+
 ### Server API
 
 See `docs/api.md` for Edge Functions, RPCs, the order state machine and timers.
 
 ### Tests
 
+- `supabase/tests/web_admin.sql` — 35 checks: admin/merchant RPCs, reports, storage and rider guards.
 - `supabase/tests/core_logic.sql` — 70 checks: pricing, serviceability, checkout → order, state machine, OTP, refunds, timers.
 - `supabase/functions/_shared/signature.test.ts` — webhook signature checks: `npx deno test supabase/functions`
 

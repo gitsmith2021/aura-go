@@ -79,7 +79,7 @@ export const t = {
     cancelOrder: 'Cancel order', cancelReason: 'Reason', refundFull: 'Refund the customer in full', cancelHelp: 'After acceptance only the admin can cancel. Decide whether to refund.',
     restaurants: 'Restaurants', addBrand: 'Add restaurant', addOutlet: 'Add branch', brand: 'Restaurant', commissionPct: 'Commission %',
     outlets: 'Branches', address: 'Address', lat: 'Latitude', lng: 'Longitude', radius: 'Delivery radius (m)', minOrder: 'Min order (₹)',
-    acceptTimeout: 'Accept within (s)', approve: 'Approve',
+    acceptTimeout: 'Accept within (s)', approve: 'Approve', pending: 'Awaiting approval',
     staff: 'Merchant staff', addStaff: 'Add staff', role: 'Access', allBranches: 'Owner — all branches', oneBranch: 'Manager — one branch',
     refundsTitle: 'Refunds', retry: 'Retry', reason: 'Reason', amount: 'Amount',
     settlements: 'Weekly settlement', payout: 'Pay restaurant', collected: 'Collected', ordersCount: 'Orders',
