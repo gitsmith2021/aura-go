@@ -1,10 +1,16 @@
-const inrFmt = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 });
+const inrWhole = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const inrPaise = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const timeFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
 const dateFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
 const dateTimeFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /** Money is stored as numeric rupees; Supabase returns it as number or string. */
-export const inr = (v: number | string | null | undefined) => (v == null ? '—' : inrFmt.format(Number(v)));
+/** ₹165 for whole rupees, ₹24,890.50 when there are paise. */
+export const inr = (v: number | string | null | undefined) => {
+  if (v == null) return '—';
+  const n = Number(v);
+  return Number.isInteger(n) ? inrWhole.format(n) : inrPaise.format(n);
+};
 export const time = (ts: string | null | undefined) => (ts ? timeFmt.format(new Date(ts)) : '—');
 export const date = (ts: string | null | undefined) => (ts ? dateFmt.format(new Date(ts)) : '—');
 export const dateTime = (ts: string | null | undefined) => (ts ? dateTimeFmt.format(new Date(ts)) : '—');

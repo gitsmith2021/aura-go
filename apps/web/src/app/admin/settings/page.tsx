@@ -46,7 +46,7 @@ function SettingsForm({ initial, onSaved }: { initial: Values; onSaved: () => vo
   }
 
   return (
-    <form onSubmit={save} className="max-w-2xl">
+    <form onSubmit={save} className="max-w-[42rem]">
       <PageHeader title={t.admin.settings} action={<Button type="submit" loading={busy}>{t.common.save}</Button>} />
       <Card title={t.admin.deliveryFee}>
         <div className="grid grid-cols-1 gap-md md:grid-cols-3">

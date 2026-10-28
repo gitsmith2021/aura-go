@@ -13,7 +13,7 @@ const tones: Record<Tone, string> = {
 };
 
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={`inline-flex h-6 items-center rounded-full px-xs text-label-sm ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full px-xs text-label-sm ${tones[tone]}`}>{children}</span>;
 }
 
 // Same colour mapping as packages/shared orderStatusColor

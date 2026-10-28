@@ -53,7 +53,7 @@ export default function NewRiderPage() {
   };
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-[56rem]">
       <p className="mb-xs text-caption text-text-secondary"><Link href="/merchant/riders" className="text-text-brand">{t.riders.title}</Link> / {t.riders.addTitle}</p>
       <PageHeader title={created ? created.full_name : t.riders.addTitle} action={<Badge>{t.riderStatus.draft}</Badge>} />
 

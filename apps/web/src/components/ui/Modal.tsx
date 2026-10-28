@@ -17,7 +17,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-md" onMouseDown={onClose}>
       <div role="dialog" aria-modal aria-label={title} onMouseDown={(e) => e.stopPropagation()}
-        className={`flex max-h-[90vh] w-full flex-col rounded-xl bg-surface-white shadow-sheet ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+        className={`flex max-h-[90vh] w-full flex-col rounded-xl bg-surface-white shadow-sheet ${wide ? 'max-w-[48rem]' : 'max-w-[32rem]'}`}>
         <header className="flex items-center justify-between border-b border-border-default px-lg py-md">
           <h2 className="text-h3 text-text-primary">{title}</h2>
           <button onClick={onClose} aria-label={t.common.close} className="rounded-md p-2xs text-text-secondary hover:bg-brand-silver-100">✕</button>
@@ -41,7 +41,7 @@ export function Drawer({ open, onClose, title, children }: { open: boolean; onCl
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-scrim" onMouseDown={onClose}>
       <aside role="dialog" aria-label={title} onMouseDown={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-2xl flex-col bg-surface-canvas shadow-sheet">
+        className="flex h-full w-full max-w-[42rem] flex-col bg-surface-canvas shadow-sheet">
         <header className="flex items-center justify-between border-b border-border-default bg-surface-white px-lg py-md">
           <h2 className="text-h2 text-text-primary">{title}</h2>
           <button onClick={onClose} aria-label={t.common.close} className="rounded-md p-2xs text-text-secondary hover:bg-brand-silver-100">✕</button>

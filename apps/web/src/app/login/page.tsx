@@ -62,7 +62,7 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-surface-canvas p-md">
-      <div className="w-full max-w-md overflow-hidden rounded-xl border border-border-default bg-surface-white">
+      <div className="w-full max-w-[28rem] overflow-hidden rounded-xl border border-border-default bg-surface-white">
         <div className="bg-brand-purple-900 px-xl py-2xl text-text-on-brand">
           <p className="text-overline uppercase text-brand-gold-500">{t.app.name}</p>
           <h1 className="mt-xs text-h1">{t.auth.title}</h1>

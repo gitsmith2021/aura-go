@@ -43,7 +43,7 @@ export default function RefundsPage() {
   return (
     <div>
       <PageHeader title={t.admin.refundsTitle} action={<Button variant="secondary" size="sm" onClick={refunds.reload}>{t.common.retry}</Button>} />
-      <div className="mb-md max-w-xs">
+      <div className="mb-md max-w-[20rem]">
         <Select label={t.common.status} value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
           <option value="open">{t.admin.refundsPending} / {t.admin.refundsFailed}</option>
           <option value="all">{t.common.all}</option>

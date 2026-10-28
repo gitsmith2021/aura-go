@@ -72,7 +72,7 @@ function Form({ title, outletId, initial, onSaved }: {
   }
 
   return (
-    <form onSubmit={save} className="max-w-3xl">
+    <form onSubmit={save} className="max-w-[48rem]">
       <PageHeader title={t.outlet.title} subtitle={title}
         action={<Button type="submit" loading={busy}>{busy ? t.common.saving : t.common.save}</Button>} />
       {error && <div className="mb-md"><ErrorNote>{error}</ErrorNote></div>}
