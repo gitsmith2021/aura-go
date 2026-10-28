@@ -51,6 +51,18 @@ All return `{ ok: true, data }` or `{ ok: false, error: { code, message?, detail
 | `settlement_report(p_from, p_to)` | admin | Per branch: payout = item total + delivery fee − commission (IST dates) |
 | `rider_delivery_report(p_from, p_to)` | staff (own brand) / admin | Deliveries per rider — no earnings |
 
+### Customer app RPCs (Stage 4)
+
+| RPC | Who | Notes |
+|---|---|---|
+| `my_addresses()` | customer | Saved addresses with plain `lat` / `lng` |
+| `save_address(p_id, p_label, p_line1, p_line2, p_landmark, p_city, p_pincode, p_lat, p_lng, p_default)` | customer | Create (`p_id` null) or edit. 6-digit pincode, location inside India; the first address becomes the default |
+| `home_outlets(p_lat, p_lng)` | customer | `serviceable_outlets` + `cover_url`, `categories[]`, `has_veg`, `all_veg`, `cuisines` for the Home feed |
+| `outlet_menu(p_outlet, p_lat?, p_lng?)` | customer | `{ outlet, categories[{ items[{ variants, addonGroups }] }] }` with branch prices and stock; `serviceable` for the given point |
+| `order_tracking(p_order)` | the order's customer | Status, drop point, branch, and the rider (name, vehicle, phone, last position) only while the order is active |
+
+Live rider position: the rider app broadcasts `{ lat, lng }` as event `location` on Realtime channel `order:{order_id}` (Stage 5); the customer app also listens for `orders` row updates on that channel.
+
 Riders' `status`, verification, phone and online flag can only change through `rider-admin` / rider RPCs (trigger `protect_rider_fields`).
 Images: public bucket `public-media` — `banners/…` (admin), `brands/{brand_id}/…` (that brand's owners).
 

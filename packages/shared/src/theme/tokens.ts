@@ -67,6 +67,8 @@ export const color = {
     glassStroke: 'rgba(255,255,255,0.22)',
     /** Behind dialogs, sheets and drawers. */
     scrim: 'rgba(42,14,69,0.45)',
+    /** Band behind text on photos (purple-900 at 70%). */
+    photo: 'rgba(42,14,69,0.70)',
   },
 } as const;
 
