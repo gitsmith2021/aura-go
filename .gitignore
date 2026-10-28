@@ -1,0 +1,24 @@
+node_modules/
+.pnpm-store/
+.env
+.env.*
+!.env.example
+.next/
+out/
+dist/
+build/
+.expo/
+web-build/
+android/
+ios/
+*.tsbuildinfo
+.turbo/
+supabase/.temp/
+supabase/.branches/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local reference material (not part of the repo)
+food-delivery-files/
+food-delivery-images/

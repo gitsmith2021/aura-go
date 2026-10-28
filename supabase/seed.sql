@@ -1,0 +1,2 @@
+-- Staging seed data (Stage 1 fills this in: 2 brands, 3 outlets, menus, test riders).
+-- Never run against production.
