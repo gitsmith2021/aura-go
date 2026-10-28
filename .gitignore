@@ -22,3 +22,7 @@ Thumbs.db
 # Local reference material (not part of the repo)
 food-delivery-files/
 food-delivery-images/
+
+# Downloaded key files — never commit
+*.csv
+*-key*.json

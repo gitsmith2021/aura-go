@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Providers } from './providers';
 import './globals.css';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -9,14 +10,16 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Aura Go — Admin & Merchant',
-  description: 'Aura Go operations console',
+  title: 'Aura Go — Restaurant console',
+  description: 'Aura Go admin and merchant console',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={jakarta.variable} style={{ ['--font-sans' as string]: 'var(--font-jakarta), system-ui, sans-serif' }}>
-      <body>{children}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
