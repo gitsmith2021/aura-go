@@ -61,6 +61,13 @@ To log in without SMS, add these under **Supabase Dashboard → Authentication �
 Merchant: Live orders · Riders · Menu · Branch settings · Deliveries report. Admin: Overview · Orders · Restaurants · Staff · Riders · Refunds · Settlements · Reports · Banners · Fees.
 Phone login needs the one-time Supabase setup in `docs/api.md` → *Phone login*.
 
+### Customer app
+
+`pnpm dev:customer` → scan the QR in Expo Go → log in with a customer number (Priya `9000000021`, OTP `123456` once it is a test number) or any real number (the OTP appears in the `auth-sms-hook` logs on staging).
+Screens: login · Home (tiles, VEG, categories, banners, Near you / Open now) · Search · menu + options sheet · cart (server bill) · Razorpay test payment · order placed → tracking (rider, distance, OTP; live map comes with the Ola Maps key) · Orders · Account · addresses.
+Razorpay test payments: card `4111 1111 1111 1111`, any future expiry, any CVV, or UPI `success@razorpay`.
+`pnpm --filter @aurago/customer test` runs the feed-filter and item-option unit tests.
+
 ### Server API
 
 See `docs/api.md` for Edge Functions, RPCs, the order state machine and timers.
