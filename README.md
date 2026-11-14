@@ -75,8 +75,9 @@ See `docs/api.md` for Edge Functions, RPCs, the order state machine and timers.
 ### Tests
 
 - `supabase/tests/web_admin.sql` — 35 checks: admin/merchant RPCs, reports, storage and rider guards.
-- `supabase/tests/core_logic.sql` — 70 checks: pricing, serviceability, checkout → order, state machine, OTP, refunds, timers.
-- `supabase/functions/_shared/signature.test.ts` — webhook signature checks: `npx deno test supabase/functions`
+- `supabase/tests/core_logic.sql` — 73 checks: pricing, serviceability, checkout → order, state machine, OTP, refunds, timers.
+- `supabase/tests/rider_app.sql` — 55 checks: heartbeat and stale riders, auto-offline on a missed order, one order per rider, rider RPCs, what a rider sees before/after acknowledging, push queue, OTP reset, admin cancel after pickup, private order channel.
+- `supabase/functions/_shared/*.test.ts` — webhook signatures and push messages: `npx deno test supabase/functions`
 
 ### Access (RLS) tests
 

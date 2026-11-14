@@ -65,14 +65,17 @@ Merchant scope comes from `merchant_staff`: `outlet_id IS NULL` means all outlet
 
 ### Round-robin assignment
 Triggered when the merchant accepts an order:
-1. Candidates = riders mapped to the order's outlet, `status = 'active'`, `is_online = true`, not currently on an active order, and not already expired on this order.
+1. Candidates = riders mapped to the order's outlet, `status = 'active'`, `is_online = true`, **heartbeat in the last 3 minutes** (`last_seen_at`), not currently on an active order, and not already expired on this order.
 2. Pick the next candidate after `outlets.rr_last_rider_id` (ordered by rider id, wrapping around). Update the pointer.
 3. Create a `delivery_assignments` row with a 60-second `ack_deadline` and push-notify the rider.
-4. If not acknowledged in time → mark `expired`, assign the next candidate.
+4. If not acknowledged in time → mark `expired`, **set that rider offline and notify them** ("You were set offline because you missed an order"; one tap brings them back online), then assign the next candidate.
 5. If no candidate → order stays unassigned and the **merchant is alerted** to assign manually.
-6. Merchant can reassign any order at any time.
+6. Merchant can reassign any order at any time before pickup.
 
-Assignment is not an offer — riders acknowledge, they cannot decline. Logic lives in `assign_next_rider()` (SQL) and an expiry job.
+- Assignment is not an offer — riders acknowledge, they cannot decline. Logic lives in `assign_next_rider()` (SQL) and an expiry job.
+- **Heartbeat:** while online the rider app calls `rider_heartbeat()` every 60 s (or `update_rider_location` while on an order). It updates `last_seen_at` only — no location trail row.
+- **One active order per rider** (no batching in Phase 1). Manual assignment of a rider who is on another active order is refused with `RIDER_BUSY`.
+- A rider sees the customer's name, phone and address only **after acknowledging** the assignment.
 
 ### Money
 - Customer pays: item total + delivery fee + platform fee + taxes. Online only.
@@ -92,8 +95,11 @@ Assignment is not an offer — riders acknowledge, they cannot decline. Logic li
 placed (paid) → accepted → preparing → ready → picked_up → delivered
 placed → rejected        (merchant rejects or times out → auto refund)
 placed → cancelled       (customer cancels before acceptance → auto refund)
-accepted|preparing|ready → cancelled   (admin only, refund decided by admin)
+accepted|preparing|ready|picked_up → cancelled   (admin only, refund decided by admin)
 ```
+
+- There is no "delivery failed" state in Phase 1. If the customer cannot be reached after pickup: the rider waits and calls, the merchant contacts the admin, and the admin cancels the order and decides the refund.
+- After 5 wrong delivery OTPs the order is locked. Branch staff (own outlets) or the admin can **reset the OTP attempts**; the reset is recorded in `order_status_events`.
 
 - Every transition writes a row to `order_status_events`.
 - Clients never update `orders.status` directly. All transitions go through RPC functions / Edge Functions that check the actor's role and the allowed transition.
@@ -103,7 +109,8 @@ accepted|preparing|ready → cancelled   (admin only, refund decided by admin)
 - RLS is enabled on **every** table. New table = new policies in the same migration.
 - The service-role key is used **only** inside Edge Functions. Never in apps, never in the repo.
 - Secrets live in environment variables / Supabase secrets. Never commit `.env`.
-- Customer address and phone are visible to the rider only while the order is assigned to them.
+- Customer address and phone are visible to the rider only while the order is assigned to them (from acknowledgement until it is delivered or cancelled).
+- The Realtime channel `order:{order_id}` is **private**: only the order's customer, its assigned rider, that outlet's staff and admin may join; only the assigned rider may send. Clients must use `config: { private: true }`.
 - Rider documents live in a private Storage bucket (`rider-docs`), readable only by that brand's merchant staff and admins, via signed URLs.
 
 ## Live tracking

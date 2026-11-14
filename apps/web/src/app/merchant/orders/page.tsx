@@ -68,6 +68,10 @@ export default function LiveOrdersPage() {
     await rpc('assign_rider_manually', { p_order: orderId, p_rider: riderId });
     orders.reload();
   };
+  const resetOtp = async (orderId: string) => {
+    try { await rpc('reset_delivery_otp_attempts', { p_order: orderId }); toast(t.board.resetOtpDone); }
+    catch (e) { toast(e instanceof Error ? e.message : String(e), 'error'); }
+  };
   const setPaused = async (paused: boolean) => {
     setPausing(true);
     try { must(await sb().from('outlets').update({ is_paused: paused }).eq('id', current.outlet_id).select('id')); reloadOutlets(); }
@@ -110,7 +114,7 @@ export default function LiveOrdersPage() {
               <div className="flex flex-col gap-sm">
                 {colOrders.map((o) => (
                   <OrderCard key={o.id} order={o} riders={riders.data ?? []} now={now} acceptTimeoutS={current.accept_timeout_s}
-                    onTransition={transition} onReject={setRejecting} onAssign={setAssigning} />
+                    onTransition={transition} onReject={setRejecting} onAssign={setAssigning} onResetOtp={resetOtp} />
                 ))}
                 {!colOrders.length && !orders.loading && <p className="px-2xs py-lg text-center text-caption text-text-secondary">{t.board.empty}</p>}
               </div>

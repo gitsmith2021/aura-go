@@ -15,10 +15,11 @@ type Props = {
   onTransition: (orderId: string, to: 'accepted' | 'preparing' | 'ready') => Promise<void>;
   onReject: (order: BoardOrder) => void;
   onAssign: (order: BoardOrder) => void;
+  onResetOtp: (orderId: string) => Promise<void>;
 };
 
 /** Order card on the live board (Figma: Order card — New / Preparing / Ready / Out for delivery). */
-export function OrderCard({ order, riders, now, acceptTimeoutS, onTransition, onReject, onAssign }: Props) {
+export function OrderCard({ order, riders, now, acceptTimeoutS, onTransition, onReject, onAssign, onResetOtp }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const rider = riders.find((r) => r.id === order.rider_id);
   const pending = order.delivery_assignments.find((a) => a.status === 'pending_ack' && a.rider_id === order.rider_id);
@@ -77,7 +78,10 @@ export function OrderCard({ order, riders, now, acceptTimeoutS, onTransition, on
                 : acked ? t.board.acknowledged : ''}
             </p>
           </div>
-          {order.status !== 'picked_up' && <Button size="sm" variant="ghost" onClick={() => onAssign(order)}>{t.board.reassign}</Button>}
+          {order.status !== 'picked_up'
+            ? <Button size="sm" variant="ghost" onClick={() => onAssign(order)}>{t.board.reassign}</Button>
+            : <Button size="sm" variant="ghost" loading={busy === 'otp'}
+                onClick={async () => { setBusy('otp'); try { await onResetOtp(order.id); } finally { setBusy(null); } }}>{t.board.resetOtp}</Button>}
         </div>
       )}
 

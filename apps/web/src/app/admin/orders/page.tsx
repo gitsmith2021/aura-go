@@ -84,6 +84,8 @@ type Detail = {
 
 function OrderDetail({ orderId, onChanged }: { orderId: string; onChanged: () => void }) {
   const [cancelling, setCancelling] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const toast = useToast();
   const d = useLoad(async () => must(await sb().from('orders').select(`
       id, order_no, status, placed_at, item_total, delivery_fee, platform_fee, tax_total, grand_total, commission_amount,
       notes, cancel_reason, customer_phone, address_snapshot,
@@ -97,7 +99,7 @@ function OrderDetail({ orderId, onChanged }: { orderId: string; onChanged: () =>
   if (d.error || !d.data) return <ErrorNote>{d.error}</ErrorNote>;
   const o = d.data;
   const a = o.address_snapshot;
-  const canCancel = ['placed', 'accepted', 'preparing', 'ready'].includes(o.status);
+  const canCancel = ['placed', 'accepted', 'preparing', 'ready', 'picked_up'].includes(o.status);
   const events = [...o.order_status_events].sort((x, y) => x.created_at.localeCompare(y.created_at));
 
   return (
@@ -161,6 +163,14 @@ function OrderDetail({ orderId, onChanged }: { orderId: string; onChanged: () =>
         {o.cancel_reason && <p className="mt-xs text-caption text-text-secondary">{t.admin.reason}: {o.cancel_reason}</p>}
       </Card>
 
+      {o.status === 'picked_up' && (
+        <Button variant="secondary" loading={resetting} onClick={async () => {
+          setResetting(true);
+          try { await rpc('reset_delivery_otp_attempts', { p_order: o.id }); toast(t.board.resetOtpDone); d.reload(); }
+          catch (e) { toast(messageOf(e), 'error'); }
+          finally { setResetting(false); }
+        }}>{t.board.resetOtp}</Button>
+      )}
       {canCancel && <Button variant="danger" onClick={() => setCancelling(true)}>{t.admin.cancelOrder}</Button>}
       <CancelModal open={cancelling} orderId={o.id} placed={o.status === 'placed'} onClose={() => setCancelling(false)}
         onDone={() => { setCancelling(false); d.reload(); onChanged(); }} />

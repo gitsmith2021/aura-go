@@ -175,8 +175,9 @@ select pg_temp.check('owner: cannot call assign_next_rider directly',
 -- ---------- Round-robin (as service role) ----------
 select pg_temp.login(null);
 reset role;
--- O3 at Thendral (accepted): only Ravi is mapped → gets it
+-- O3 at Thendral (accepted): only Ravi is mapped → gets it (his app sent a heartbeat just now)
 update public.orders set status = 'accepted' where id = '00000000-0000-4000-f300-000000000003';
+update public.riders set last_seen_at = now() where id = '00000000-0000-4000-a000-000000000014';
 select pg_temp.check('round-robin: assigns mapped online rider',
   public.assign_next_rider('00000000-0000-4000-f300-000000000003') = '00000000-0000-4000-a000-000000000014');
 -- Ravi now busy; a second Thendral order finds nobody → NULL (merchant alerted)
