@@ -15,7 +15,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return {
     ...config,
     name: config.name ?? 'Aura Go Rider',
-    slug: config.slug ?? 'aurago-rider',
+    slug: config.slug ?? 'aura-go-rider',
     ...(owner ? { owner } : {}),
     android: { ...config.android, ...(googleServicesFile ? { googleServicesFile } : {}) },
     extra: { ...config.extra, ...(projectId ? { eas: { projectId } } : {}) },

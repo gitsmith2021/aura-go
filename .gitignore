@@ -26,3 +26,4 @@ food-delivery-images/
 # Downloaded key files — never commit
 *.csv
 *-key*.json
+google-services*.json

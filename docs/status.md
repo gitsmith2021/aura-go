@@ -31,7 +31,9 @@ _Updated 1 Dec 2026. Repo: https://github.com/gitsmith2021/aura-go (public). Rea
 **5b — screens built (branch `stage-5-rider`, passes `pnpm check`, Android bundle builds):**
 - Foundations: dependencies (approved), `app.json` permissions/plugins, `app.config.ts` (account IDs from env), alert sound + licence, notification channels, location foreground service (`src/lib/tracking.ts`), server-time countdown, data layer (`src/lib/rider.tsx`), UI kit, i18n.
 - Screens: root gate (login → wrong app / not active / suspended → app), login + OTP (unknown numbers refused, never signed up), R01 Home (Online switch, notices, current delivery, waiting card, today, recent), R02 full-screen alert layer (60-tick gold countdown ring, sound + vibration, back button blocked, acknowledge only), R03 pickup (enabled only when `ready`), R04 drop (map placeholder until Ola Maps key), R05 OTP keypad (attempts left, lock → call branch), History, Profile, Phone setup (permissions, battery guide picked by phone maker, test sound). Delivery screens follow the server status (`useDeliveryJob`). 19 unit tests.
-- **Next:** EAS development build (background location, sound and push do not work in Expo Go) — needs owner item 2. Then run the rider flow end-to-end on a real phone against staging, then PR into `main`.
+- **EAS:** Expo org `csbioplants`, project `@csbioplants/aura-go-rider` (slug `aura-go-rider`). `apps/rider/eas.json` has a `development` profile (dev client, internal APK). The cloud build reads its env from EAS environment variables (`development` environment: staging Supabase URL + anon key, `EXPO_PUBLIC_APP_ENV`, `EXPO_OWNER`, `EAS_PROJECT_ID`) because `.env` is git-ignored and not uploaded. Locally put `EXPO_OWNER` and `EAS_PROJECT_ID` in `apps/rider/.env`. Signing keystore is held by Expo. First development build started 1 Dec 2026, **without Firebase** — push needs `google-services.json` and a rebuild.
+- Microphone permission (`RECORD_AUDIO`, added by `expo-audio` by default) is switched off and blocked; the app only plays sound.
+- **Next:** install the dev build on a test phone and run the rider flow end-to-end against staging; then Firebase + rebuild for push; then PR into `main`.
 
 Design notes: the assignment alert works **without** `USE_FULL_SCREEN_INTENT` — high-priority push on its own `assignments` channel (our sound, vibration, lock screen); the in-app full-screen alert rings when the app is open or the notification is tapped.
 
@@ -40,7 +42,7 @@ Design notes: the assignment alert works **without** `USE_FULL_SCREEN_INTENT` �
 | # | Action | Blocks |
 |---|---|---|
 | 1 | Supabase → Realtime → Settings → turn off "Allow public access" | Private order channel fully enforced |
-| 2 | Decide Expo/EAS + Firebase account (client should own long-term). Provide `EAS_PROJECT_ID`, `EXPO_OWNER`, `google-services.json` (never commit it) | Push, phone builds |
+| 2 | Expo done (org `csbioplants`). Still needed: Firebase project for CS Bio Plants → `google-services.json` for `in.aurago.rider` (never commit it) | Push |
 | 3 | Test phones: one Xiaomi, one Oppo/Realme, one Vivo (Android 12–14) | Field testing |
 | 4 | Own domain: Supabase Custom Domain or Cloudflare proxy (Jio blocks Supabase) | Users on Jio |
 | 5 | MSG91 + DLT templates (OTP and rider invite), then Send SMS hook in dashboard | Real SMS login |
