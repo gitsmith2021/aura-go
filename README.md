@@ -55,6 +55,15 @@ To log in without SMS, add these under **Supabase Dashboard → Authentication �
 | 919000000014 | Thendral rider Ravi |
 | 919000000021 / 22 | Customers Priya / Arun |
 
+### Server API
+
+See `docs/api.md` for Edge Functions, RPCs, the order state machine and timers.
+
+### Tests
+
+- `supabase/tests/core_logic.sql` — 70 checks: pricing, serviceability, checkout → order, state machine, OTP, refunds, timers.
+- `supabase/functions/_shared/signature.test.ts` — webhook signature checks: `npx deno test supabase/functions`
+
 ### Access (RLS) tests
 
 `supabase/tests/rls_access.sql` logs in as every role and checks 62 rules (who sees which orders, OTP privacy, rider documents, round-robin). It runs in one transaction and rolls back.

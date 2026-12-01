@@ -130,6 +130,9 @@ accepted|preparing|ready → cancelled   (admin only, refund decided by admin)
 - UI text must be easy to translate later (no hard-coded strings scattered in components; use a simple i18n map).
 - Small, focused components. No premature abstractions.
 - Every Edge Function validates input with zod and returns typed errors.
+- Server API (Edge Functions, RPCs, state machine, timers): `docs/api.md`. Business-rule errors are short codes raised by `public.app_error()` (e.g. `OUTLET_CLOSED`); the apps map them via `strings().errors`.
+- `*_svc` SQL functions are service-only (Edge Functions / cron). Client RPCs use `auth.uid()` and are granted to `authenticated`.
+- Database tests: `supabase/tests/*.sql` (run against staging; they roll back). Edge Function unit tests: `deno test supabase/functions`.
 
 ## Workflow
 - One stage per git branch. Plan first, then implement, then commit after each working feature.
