@@ -42,14 +42,21 @@ export default function OrderScreen() {
   // Realtime: order status changes + the rider's live position (broadcast from the rider app).
   const { reload } = order;
   useEffect(() => {
-    const ch = sb().channel(`order:${id}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${id}` }, () => reload())
-      .on('broadcast', { event: 'location' }, (m) => {
-        const p = m.payload as { lat?: number; lng?: number };
-        if (typeof p.lat === 'number' && typeof p.lng === 'number') setLive({ lat: p.lat, lng: p.lng });
-      })
-      .subscribe();
-    return () => { void sb().removeChannel(ch); };
+    // `order:{id}` is a private channel: the server lets only this order's customer, rider, branch staff and admin join.
+    const client = sb();
+    let ch: ReturnType<typeof client.channel> | null = null;
+    let gone = false;
+    void client.realtime.setAuth().then(() => {
+      if (gone) return;
+      ch = client.channel(`order:${id}`, { config: { private: true } })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${id}` }, () => reload())
+        .on('broadcast', { event: 'location' }, (m) => {
+          const p = m.payload as { lat?: number; lng?: number };
+          if (typeof p.lat === 'number' && typeof p.lng === 'number') setLive({ lat: p.lat, lng: p.lng });
+        })
+        .subscribe();
+    });
+    return () => { gone = true; if (ch) void client.removeChannel(ch); };
   }, [id, reload]);
 
   useEffect(() => {

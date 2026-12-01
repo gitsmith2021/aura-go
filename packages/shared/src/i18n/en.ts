@@ -46,6 +46,7 @@ export const en = {
     ASSIGNMENT_NOT_FOUND: 'Delivery not found.',
     ASSIGNMENT_EXPIRED: 'This delivery was given to another rider.',
     RIDER_NOT_AVAILABLE: 'This rider cannot take this order.',
+    RIDER_BUSY: 'This rider is already on a delivery. Choose another rider.',
   },
   dev: { setupOk: 'Stage 0 — app boots and reads shared tokens.' },
 } as const;

@@ -120,6 +120,8 @@ select pg_temp.check('customer: cannot finalize a checkout (fake payment)',
 -- The seed outlets close at 22:30/23:00 IST; make every day open all day for these steps.
 select pg_temp.login(null);
 update public.outlet_hours set opens_at = '00:00', closes_at = '23:59:59';
+-- Round-robin only picks riders whose app sent a heartbeat in the last 3 minutes.
+update public.riders set last_seen_at = now() where is_online;
 select pg_temp.put('ch1', (public.create_checkout_svc('00000000-0000-4000-a000-000000000021', '00000000-0000-4000-c000-000000000001',
   '00000000-0000-4000-f200-000000000001',
   '[{"itemId":"00000000-0000-4000-d200-000000000003","qty":2},{"itemId":"00000000-0000-4000-d200-000000000007","qty":2}]', 'Less spicy')).id::text);
@@ -216,7 +218,11 @@ select pg_temp.check('customer cancels before acceptance → refund queued',
   public.order_transition(pg_temp.get('o3')::uuid, 'cancelled', 'Changed my mind')->>'refundQueued' = 'true');
 
 -- Merchant timeout → auto reject + refund (seeded O3 placed at Thendral; pretend it is 10 min old)
+-- On staging the real timer rejected O3 long ago (and its refund failed: the seed payment is fake) → put it back first.
 select pg_temp.login(null);
+delete from public.refunds where payment_id in (select id from public.payments where order_id = '00000000-0000-4000-f300-000000000003');
+update public.payments set status = 'paid' where order_id = '00000000-0000-4000-f300-000000000003';
+update public.orders set status = 'placed', closed_at = null, cancel_reason = null where id = '00000000-0000-4000-f300-000000000003';
 update public.orders set placed_at = now() - interval '10 minutes' where id = '00000000-0000-4000-f300-000000000003';
 select pg_temp.put('timers', public.run_order_timers_svc()::text);
 select pg_temp.check('timer: unaccepted order auto-rejected after 3 min',
@@ -236,7 +242,7 @@ select pg_temp.put('ch4', (public.create_checkout_svc('00000000-0000-4000-a000-0
 update public.checkouts set razorpay_order_id = 'order_TEST_CH4' where id = pg_temp.get('ch4')::uuid;
 select pg_temp.put('o4', public.finalize_checkout_svc('order_TEST_CH4', 'pay_TEST_CH4',
   (select round(grand_total * 100)::bigint from public.checkouts where id = pg_temp.get('ch4')::uuid), '{}')::text);
--- T. Nagar riders: Murugan (busy on seeded O1), Selvam (draft), Karthik now mapped? no → nobody free
+-- T. Nagar riders: Murugan (busy on seeded O1), Selvam (draft) → nobody free
 select pg_temp.login('00000000-0000-4000-a000-000000000003');
 select pg_temp.check('accept with no free rider → needsManualAssign (merchant alerted)',
   public.order_transition(pg_temp.get('o4')::uuid, 'accepted')->>'needsManualAssign' = 'true');
@@ -244,7 +250,14 @@ select pg_temp.check('manual assign: rider of another brand refused',
   pg_temp.err(format($q$select public.assign_rider_manually(%L, '00000000-0000-4000-a000-000000000014')$q$, pg_temp.get('o4'))) = 'RIDER_NOT_AVAILABLE');
 select pg_temp.check('manual assign: draft rider refused',
   pg_temp.err(format($q$select public.assign_rider_manually(%L, '00000000-0000-4000-a000-000000000013')$q$, pg_temp.get('o4'))) = 'RIDER_NOT_AVAILABLE');
-select pg_temp.check('manual assign: mapped active rider accepted (Murugan)',
+select pg_temp.check('manual assign: rider on another delivery refused (one order per rider)',
+  pg_temp.err(format($q$select public.assign_rider_manually(%L, '00000000-0000-4000-a000-000000000011')$q$, pg_temp.get('o4'))) = 'RIDER_BUSY');
+-- Murugan's order O1 is out for delivery with a locked OTP: the admin cancels it (customer unreachable)
+select pg_temp.login('00000000-0000-4000-a000-000000000001');
+select pg_temp.check('admin can cancel after pickup (picked_up → cancelled)',
+  public.admin_cancel_order('00000000-0000-4000-f300-000000000001', false, 'Customer unreachable')->>'to' = 'cancelled');
+select pg_temp.login('00000000-0000-4000-a000-000000000003');
+select pg_temp.check('manual assign: mapped active rider accepted (Murugan, now free)',
   pg_temp.val(format($q$select public.assign_rider_manually(%L, '00000000-0000-4000-a000-000000000011')->>'ok'$q$, pg_temp.get('o4'))) = 'true');
 select pg_temp.login('00000000-0000-4000-a000-000000000004');
 select pg_temp.check('other brand owner cannot assign',
@@ -257,6 +270,8 @@ update public.delivery_assignments set ack_deadline = now() - interval '1 second
 select pg_temp.put('timers2', public.run_order_timers_svc()::text);
 select pg_temp.check('expiry: unacknowledged assignment expires',
   pg_temp.val(format($q$select status from public.delivery_assignments where order_id = %L and rider_id = '00000000-0000-4000-a000-000000000011'$q$, pg_temp.get('o4'))) = 'expired');
+select pg_temp.check('expiry: the rider who missed it is set offline',
+  pg_temp.val($q$select is_online::text from public.riders where id = '00000000-0000-4000-a000-000000000011'$q$) = 'false');
 select pg_temp.check('expiry: no next rider → order reported as unassigned',
   (pg_temp.get('timers2')::jsonb->'unassigned') ? pg_temp.get('o4'), pg_temp.get('timers2'));
 select pg_temp.login('00000000-0000-4000-a000-000000000011');

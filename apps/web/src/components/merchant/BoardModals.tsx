@@ -63,7 +63,7 @@ export function AssignRiderModal({ order, riders, busyRiderIds, onClose, onAssig
                   </div>
                 </div>
                 <Button size="sm" variant={r.id === order?.rider_id ? 'secondary' : 'primary'} loading={saving === r.id}
-                  disabled={r.id === order?.rider_id}
+                  disabled={r.id === order?.rider_id || busy}
                   onClick={async () => {
                     if (!order) return;
                     setSaving(r.id); setError(null);
