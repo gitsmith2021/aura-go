@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "@aurago/shared/theme/tokens.css";
+@config "../../tailwind.config.ts";
+
+/* Light mode only in Phase 1. */
+body {
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
