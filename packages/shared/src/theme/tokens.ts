@@ -65,6 +65,8 @@ export const color = {
   overlay: {
     glassFill: 'rgba(255,255,255,0.10)',
     glassStroke: 'rgba(255,255,255,0.22)',
+    /** Behind dialogs, sheets and drawers. */
+    scrim: 'rgba(42,14,69,0.45)',
   },
 } as const;
 

@@ -31,6 +31,8 @@
   /* Glass (dark areas only) */
   --color-overlay-glass-fill: rgba(255, 255, 255, 0.10);
   --color-overlay-glass-stroke: rgba(255, 255, 255, 0.22);
+  /* Scrim behind dialogs and drawers (purple-900 tint) */
+  --color-overlay-scrim: rgba(42, 14, 69, 0.45);
   /* Spacing */
   --spacing-2xs: 4px; --spacing-xs: 8px; --spacing-sm: 12px; --spacing-md: 16px;
   --spacing-lg: 20px; --spacing-xl: 24px; --spacing-2xl: 32px; --spacing-3xl: 48px;

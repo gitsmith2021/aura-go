@@ -12,6 +12,10 @@ Types: `packages/shared/src/api/types.ts`. Error text: `strings().errors[code]`.
 | `razorpay-webhook` | Razorpay only | raw body + `X-Razorpay-Signature` | Creates the order on `payment.captured` / `order.paid`; tracks `refund.processed` / `refund.failed` |
 | `refund-worker` | pg_cron only (`x-cron-secret`) | — | Sends queued refunds to Razorpay |
 
+| `rider-admin` | brand owner / admin (JWT) | `{ action: 'create' \| 'update' \| 'verify' \| 'activate' \| 'suspend' \| 'deactivate', … }` | Rider onboarding. `create` makes the phone-login account; `verify` needs licence, RC, ID proof and photo; `deactivate` bans login immediately (admin re-activates) |
+| `staff-admin` | admin (JWT) | `{ action: 'add', fullName, phone, brandId, outletId \| null }` · `{ action: 'remove', staffId }` | Owner (`outletId: null`, all branches) or manager (one branch) |
+| `auth-sms-hook` | Supabase Auth only | Standard Webhooks signature | Sends login OTPs via MSG91. On staging (`APP_ENV=staging`) without MSG91 keys, the OTP is written to this function's logs |
+
 All return `{ ok: true, data }` or `{ ok: false, error: { code, message?, details? } }`.
 
 ## Payment flow
@@ -33,6 +37,22 @@ All return `{ ok: true, data }` or `{ ok: false, error: { code, message?, detail
 | `set_rider_online` | rider | `p_online` | Only `active` riders |
 | `update_rider_location` | rider | `p_lat, p_lng` | Call ≤ every 30 s; live position goes over Realtime broadcast `order:{id}` |
 | `rider_delivery_history` | rider | `p_limit?` | Past deliveries, no customer details |
+
+### Web app RPCs (Stage 3)
+
+| RPC | Who | Notes |
+|---|---|---|
+| `my_outlets()` | merchant staff | Branches for the branch selector, with `is_owner` |
+| `admin_overview()` | admin | Today's numbers, failed refunds, unassigned orders, pending branches |
+| `admin_outlets()` / `admin_save_outlet(...)` | admin | Branches with plain lat/lng; create/edit/approve |
+| `admin_cancel_order(p_order, p_refund, p_reason)` | admin | Cancel after acceptance; admin decides the refund |
+| `retry_refund(p_refund)` | admin | Failed → requested (cron worker resends) |
+| `admin_update_settings(...)` | admin | Delivery-fee slab, platform fee, GST %, acknowledge window (validated) |
+| `settlement_report(p_from, p_to)` | admin | Per branch: payout = item total + delivery fee − commission (IST dates) |
+| `rider_delivery_report(p_from, p_to)` | staff (own brand) / admin | Deliveries per rider — no earnings |
+
+Riders' `status`, verification, phone and online flag can only change through `rider-admin` / rider RPCs (trigger `protect_rider_fields`).
+Images: public bucket `public-media` — `banners/…` (admin), `brands/{brand_id}/…` (that brand's owners).
 
 ## Order state machine (enforced in `transition_order_svc`)
 
@@ -60,6 +80,16 @@ Edge Function secrets: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHO
 Vault (SQL, once): `vault.create_secret('<project url>', 'project_url')`, `vault.create_secret('<CRON_SECRET>', 'cron_secret')`.
 Razorpay Dashboard → Webhooks: URL `https://<ref>.supabase.co/functions/v1/razorpay-webhook`, secret = `RAZORPAY_WEBHOOK_SECRET`,
 events `payment.captured`, `order.paid`, `refund.processed`, `refund.failed`.
+
+### Phone login (web, customer and rider apps)
+
+1. Supabase Dashboard → Authentication → Sign In / Providers → **Phone**: enable.
+2. Authentication → Hooks → **Send SMS hook** → HTTPS → `https://<ref>.supabase.co/functions/v1/auth-sms-hook` → generate secret.
+3. Edge Function secrets: `SEND_SMS_HOOK_SECRET` = that secret (`v1,whsec_…`), `APP_ENV` = `staging`.
+   Later: `MSG91_AUTH_KEY`, `MSG91_OTP_TEMPLATE_ID` (+ `MSG91_OTP_VAR`), `MSG91_RIDER_INVITE_TEMPLATE_ID` once DLT templates are approved.
+4. Optional: Phone provider → **Test phone numbers** (e.g. `919000000001=123456`) to skip SMS for seed accounts.
+
+Until MSG91 is set up on staging, read the OTP from Edge Functions → `auth-sms-hook` → Logs.
 
 ## Known limits (Phase 1)
 

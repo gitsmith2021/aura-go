@@ -1,20 +1,22 @@
-import { strings } from '@aurago/shared';
+'use client';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { isAdminRole, isMerchant, useSession } from '@/lib/session';
+import { Loading } from '@/components/ui/Spinner';
+import { t } from '@/i18n/en';
 
-const t = strings();
-
+/** Sends each role to its home screen. */
 export default function Home() {
-  return (
-    <main className="flex min-h-screen">
-      <aside className="w-64 bg-brand-purple-900 p-xl text-text-on-brand">
-        <p className="text-overline uppercase text-brand-gold-500">{t.common.appName}</p>
-        <div className="glass mt-md rounded-lg p-sm text-body-md">Merchant</div>
-      </aside>
-      <section className="flex-1 p-2xl">
-        <h1 className="text-h1 text-text-primary">{t.merchant.liveOrders}</h1>
-        <div className="mt-lg rounded-lg border border-border-default bg-surface-white p-lg text-body-md text-text-secondary">
-          {t.dev.setupOk}
-        </div>
-      </section>
-    </main>
-  );
+  const { loading, session, profile } = useSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (loading) return;
+    if (!session) router.replace('/login');
+    else if (isAdminRole(profile)) router.replace('/admin');
+    else if (isMerchant(profile)) router.replace('/merchant/orders');
+    else router.replace('/login');
+  }, [loading, session, profile, router]);
+
+  return <Loading label={t.common.loading} />;
 }

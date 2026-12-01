@@ -7,6 +7,7 @@ import type { Config } from 'tailwindcss';
 
 const v = (name: string) => `var(--${name})`;
 
+// NOTE: spacing keys (xs, md, 2xl…) also feed max-w-* in Tailwind v4 — use arbitrary widths (max-w-[28rem]) for containers.
 const auraPreset: Partial<Config> = {
   theme: {
     extend: {
@@ -30,6 +31,7 @@ const auraPreset: Partial<Config> = {
           'info-bg': v('color-status-info-bg'), 'info-fg': v('color-status-info-fg'),
         },
         glass: { fill: v('color-overlay-glass-fill'), stroke: v('color-overlay-glass-stroke') },
+        scrim: v('color-overlay-scrim'),
       },
       spacing: {
         '2xs': v('spacing-2xs'), xs: v('spacing-xs'), sm: v('spacing-sm'), md: v('spacing-md'),
