@@ -20,6 +20,9 @@ export const t = {
     notActiveTitle: 'Your account is not active yet',
     notActive: 'Your restaurant has to finish your registration and activate you. Check again after they confirm.',
     suspended: 'Your account is suspended. Please speak to your restaurant.',
+    suspendedTitle: 'Account suspended',
+    profileFailed: 'Could not load your account. Check your internet and open the app again.',
+    checkAgain: 'Check again',
     signOut: 'Log out',
   },
   home: {
@@ -69,6 +72,7 @@ export const t = {
     callBranch: 'Call branch', callCustomer: 'Call customer',
     digit: (d: string) => `Digit ${d}`, backspace: 'Delete last digit',
     noMapsApp: 'Could not open maps on this phone.', noPhone: 'No phone number available.',
+    backHome: 'Back to Home', stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
   },
   history: { title: 'History', empty: 'Your completed deliveries will show here.', pickedUp: 'Picked up', delivered: 'Delivered' },
   profile: {
@@ -87,7 +91,8 @@ export const t = {
     batteryBody: 'Low-cost phones close apps to save battery. Turn that off for Aura Go Rider:',
     testSound: 'Play test alert', stopSound: 'Stop',
     testSoundBody: 'Check that you can hear the alert at your normal volume.',
-    yourPhone: 'Your phone', otherPhones: 'Other phones',
+    yourPhone: 'Your phone', otherPhones: 'Other phones', showOther: 'Show steps for other phones', hideOther: 'Hide other phones',
+    needsLocationFirst: 'Allow location first.',
     denied: 'Permission was refused. Open settings and allow it there.',
     guides: {
       xiaomi: {

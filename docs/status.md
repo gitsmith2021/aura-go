@@ -28,10 +28,10 @@ _Updated 1 Dec 2026. Repo: https://github.com/gitsmith2021/aura-go (public). Rea
 - Realtime channel `order:{id}` is private (customer app updated).
 - Tests on staging all pass: `rider_app.sql` 55/55, `core_logic.sql` 73/73, `rls_access.sql` 62/62.
 
-**5b — in progress (branch `stage-5-rider`, passes `pnpm check`):**
-- Done: dependencies (approved), `app.json` permissions/plugins, `app.config.ts` (account IDs from env), alert sound + licence, notification channels, location foreground service (`src/lib/tracking.ts`), server-time countdown, data layer (`src/lib/rider.tsx`), UI kit, i18n, 15 unit tests.
-- **Next:** the screens — session gate + login/OTP, R01 Home with Online switch, R02 assignment alert (60 s countdown + sound, acknowledge only), R03 pickup, R04 drop, R05 OTP keypad, History, Profile, Phone setup (location "Allow all the time", notifications, Xiaomi/Oppo/Vivo battery guides, test sound). Then `pnpm check`, commit, PR into `main`.
-- Then: EAS development build (background location, sound and push do not work in Expo Go).
+**5b — screens built (branch `stage-5-rider`, passes `pnpm check`, Android bundle builds):**
+- Foundations: dependencies (approved), `app.json` permissions/plugins, `app.config.ts` (account IDs from env), alert sound + licence, notification channels, location foreground service (`src/lib/tracking.ts`), server-time countdown, data layer (`src/lib/rider.tsx`), UI kit, i18n.
+- Screens: root gate (login → wrong app / not active / suspended → app), login + OTP (unknown numbers refused, never signed up), R01 Home (Online switch, notices, current delivery, waiting card, today, recent), R02 full-screen alert layer (60-tick gold countdown ring, sound + vibration, back button blocked, acknowledge only), R03 pickup (enabled only when `ready`), R04 drop (map placeholder until Ola Maps key), R05 OTP keypad (attempts left, lock → call branch), History, Profile, Phone setup (permissions, battery guide picked by phone maker, test sound). Delivery screens follow the server status (`useDeliveryJob`). 19 unit tests.
+- **Next:** EAS development build (background location, sound and push do not work in Expo Go) — needs owner item 2. Then run the rider flow end-to-end on a real phone against staging, then PR into `main`.
 
 Design notes: the assignment alert works **without** `USE_FULL_SCREEN_INTENT` — high-priority push on its own `assignments` channel (our sound, vibration, lock screen); the in-app full-screen alert rings when the app is open or the notification is tapped.
 

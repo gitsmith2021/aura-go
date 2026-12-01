@@ -141,8 +141,15 @@ export function RiderProvider({ children }: { children: ReactNode }) {
     void registerPush();
   }, [uid, online]);
 
+  // Stable identity: screens call it whenever they regain focus.
+  const recheckSetup = useCallback(async () => {
+    const [loc, notif] = await Promise.all([locationAllowed(), notificationsAllowed()]);
+    setNeedsSetup(!loc.foreground || !notif);
+    await refresh();
+  }, [refresh]);
+
   const value = useMemo<RiderState>(() => ({
-    loading, home, job, stale, notice, needsSetup, refresh,
+    loading, home, job, stale, notice, needsSetup, refresh, recheckSetup,
     setOnline: async (next) => {
       if (next) {
         const [loc, notif] = await Promise.all([locationAllowed(), notificationsAllowed()]);
@@ -165,11 +172,6 @@ export function RiderProvider({ children }: { children: ReactNode }) {
     },
     jobFinished: () => { expected.current.jobDone = last.current.ackedOrder; },
     dismissNotice: () => setNotice(null),
-    recheckSetup: async () => {
-      const [loc, notif] = await Promise.all([locationAllowed(), notificationsAllowed()]);
-      setNeedsSetup(!loc.foreground || !notif);
-      await refresh();
-    },
     signOut: async () => {
       if (job) throw new AppError('TRANSITION_NOT_ALLOWED');
       expected.current.offline = true;
@@ -179,7 +181,7 @@ export function RiderProvider({ children }: { children: ReactNode }) {
       pushDone.current = null;
       await sb().auth.signOut();
     },
-  }), [loading, home, job, stale, notice, needsSetup, refresh]);
+  }), [loading, home, job, stale, notice, needsSetup, refresh, recheckSetup]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { fractionLeft, secondsLeft, windowSeconds } from './countdown';
+import { canPickUp, deliveryPath, itemCount, stepOf } from './job';
 import { googleNavUrl, mapsWebUrl, telUrl } from './links';
 import { attemptsLeft, isComplete, pressKey } from './otp';
+import { guideFor } from './phone';
 import { applied, freshState, isValidFix, plan, type Fix } from './tracker';
 
 describe('acknowledge countdown', () => {
@@ -112,10 +114,45 @@ describe('delivery OTP entry', () => {
     expect(pressKey('4', 'x')).toBe('4');
     expect(isComplete('482')).toBe(false);
   });
-  it('reads attempts left from the server error', () => {
+  it('reads attempts left from the server error (0 means locked)', () => {
     expect(attemptsLeft({ attemptsLeft: 3 })).toBe(3);
     expect(attemptsLeft({ attemptsLeft: -1 })).toBe(0);
     expect(attemptsLeft(undefined)).toBeNull();
     expect(attemptsLeft({ attemptsLeft: 'x' })).toBeNull();
+  });
+});
+
+describe('delivery step', () => {
+  it('stays on pickup until the order is picked up, then moves to drop', () => {
+    expect(stepOf('accepted')).toBe('pickup');
+    expect(stepOf('preparing')).toBe('pickup');
+    expect(stepOf('ready')).toBe('pickup');
+    expect(stepOf('picked_up')).toBe('drop');
+    expect(deliveryPath('o1', 'ready')).toBe('/delivery/o1/pickup');
+    expect(deliveryPath('o1', 'picked_up')).toBe('/delivery/o1/drop');
+  });
+  it('allows "Mark picked up" only when the restaurant marked the order ready', () => {
+    expect(canPickUp('ready')).toBe(true);
+    expect(canPickUp('preparing')).toBe(false);
+    expect(canPickUp('accepted')).toBe(false);
+  });
+  it('counts items by quantity', () => {
+    expect(itemCount([{ qty: 2 }, { qty: 1 }])).toBe(3);
+    expect(itemCount([])).toBe(0);
+  });
+});
+
+describe('battery guide', () => {
+  it('matches the phone maker, including sub-brands', () => {
+    expect(guideFor('Xiaomi')).toBe('xiaomi');
+    expect(guideFor('Redmi')).toBe('xiaomi');
+    expect(guideFor('POCO')).toBe('xiaomi');
+    expect(guideFor('OPPO')).toBe('oppo');
+    expect(guideFor('realme')).toBe('oppo');
+    expect(guideFor('OnePlus')).toBe('oppo');
+    expect(guideFor('vivo')).toBe('vivo');
+    expect(guideFor('iQOO')).toBe('vivo');
+    expect(guideFor('samsung')).toBe('other');
+    expect(guideFor(null)).toBe('other');
   });
 });
