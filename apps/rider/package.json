@@ -8,19 +8,30 @@
     "android": "expo start --android",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"rider: no tests yet\""
+    "test": "vitest run"
   },
   "dependencies": {
     "@aurago/shared": "workspace:*",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
+    "@expo/vector-icons": "^15.1.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "2.118.0",
     "expo": "~58.0.20",
+    "expo-audio": "~58.0.12",
+    "expo-blur": "~58.0.6",
     "expo-constants": "~58.0.13",
+    "expo-dev-client": "~58.0.20",
+    "expo-device": "~58.0.5",
     "expo-font": "~58.0.10",
+    "expo-haptics": "~58.0.8",
     "expo-linking": "~58.0.14",
+    "expo-location": "~58.0.22",
+    "expo-notifications": "~58.1.9",
     "expo-router": "~58.0.27",
     "expo-splash-screen": "~58.0.11",
     "expo-status-bar": "~58.0.4",
     "expo-system-ui": "~58.0.6",
+    "expo-task-manager": "~58.0.14",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.0",
@@ -35,6 +46,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.5"
   }
 }

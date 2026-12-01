@@ -1,0 +1,9 @@
+assignment_alert.wav
+--------------------
+Original sound made for Aura Go. It is synthesised by apps/rider/scripts/make-alert-sound.mjs
+(plain sine tones written straight to a WAV file) — no third-party recording, sample or library is used.
+
+Licence: owned by the Aura Go project (CS Bio Plants). No attribution or outside licence is required.
+To change the sound, edit the script and run:  node apps/rider/scripts/make-alert-sound.mjs
+
+Format: WAV, PCM 16-bit, mono, 44.1 kHz, 2.0 seconds, ends in silence so it can loop.
