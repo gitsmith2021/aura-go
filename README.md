@@ -39,3 +39,26 @@ $env:SUPABASE_PROJECT_ID="hsapbgynsjyuubkigncd"; pnpm db:types
 ```
 
 Never edit an applied migration — add a new file. Never point local dev at production.
+
+### Staging test data and logins
+
+`supabase/seed.sql` (already loaded on staging) creates 2 brands, 3 branches, menus, 4 riders, 2 customers and 3 sample orders.
+To log in without SMS, add these under **Supabase Dashboard → Authentication → Sign In / Providers → Phone → Test phone numbers**, OTP `123456`:
+
+| Phone | Role |
+|---|---|
+| 919000000001 | Admin |
+| 919000000002 | Amudham owner (all branches) |
+| 919000000003 | Amudham manager (T. Nagar only) |
+| 919000000004 | Thendral owner |
+| 919000000011 / 12 / 13 | Amudham riders Murugan / Karthik / Selvam (draft) |
+| 919000000014 | Thendral rider Ravi |
+| 919000000021 / 22 | Customers Priya / Arun |
+
+### Access (RLS) tests
+
+`supabase/tests/rls_access.sql` logs in as every role and checks 62 rules (who sees which orders, OTP privacy, rider documents, round-robin). It runs in one transaction and rolls back.
+
+```powershell
+psql "<staging connection string>" -f supabase/tests/rls_access.sql   # every row must show ok = t
+```
