@@ -98,16 +98,22 @@ export function RiderProvider({ children }: { children: ReactNode }) {
     if (!uid) return;
     const client = sb();
     const bump = () => { void refresh(); };
-    const ch = client.channel(`rider:${uid}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_assignments', filter: `rider_id=eq.${uid}` }, bump)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `rider_id=eq.${uid}` }, bump)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'riders', filter: `id=eq.${uid}` }, bump)
-      .subscribe();
+    // `rider:{id}` is a private channel: only this rider may join.
+    let ch: ReturnType<typeof client.channel> | null = null;
+    let gone = false;
+    void client.realtime.setAuth().then(() => {
+      if (gone) return;
+      ch = client.channel(`rider:${uid}`, { config: { private: true } })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_assignments', filter: `rider_id=eq.${uid}` }, bump)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `rider_id=eq.${uid}` }, bump)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'riders', filter: `id=eq.${uid}` }, bump)
+        .subscribe();
+    });
     const offPush = onPush(bump);
     onForcedOffline(bump);
     const app = AppState.addEventListener('change', (s) => { if (s === 'active') bump(); });
     const poll = setInterval(() => { if (AppState.currentState === 'active') bump(); }, POLL_MS);
-    return () => { void client.removeChannel(ch); offPush(); onForcedOffline(null); app.remove(); clearInterval(poll); };
+    return () => { gone = true; if (ch) void client.removeChannel(ch); offPush(); onForcedOffline(null); app.remove(); clearInterval(poll); };
   }, [uid, refresh]);
 
   // Keep the location service in step with the server: running while online, tuned to the job.

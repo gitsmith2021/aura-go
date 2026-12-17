@@ -26,6 +26,7 @@ _Updated 1 Dec 2026. Repo: https://github.com/gitsmith2021/aura-go (public). Rea
 - Push: `delivery_assignments` insert → `notify_push_svc` → pg_net → `push-send` → Expo push service.
 - Branch staff / admin can reset delivery-OTP attempts; admin can cancel after pickup (customer unreachable).
 - Realtime channel `order:{id}` is private (customer app updated).
+- 17 Dec 2026: `checkout:`, `rider:` and `board:` channels made private too (migration `20261217093800_private_channels`, tests `private_channels.sql` 14/14); "Allow public access" turned off on staging.
 - Tests on staging all pass: `rider_app.sql` 55/55, `core_logic.sql` 73/73, `rls_access.sql` 62/62.
 
 **5b — screens built (branch `stage-5-rider`, passes `pnpm check`, Android bundle builds):**
@@ -41,7 +42,6 @@ Design notes: the assignment alert works **without** `USE_FULL_SCREEN_INTENT` �
 
 | # | Action | Blocks |
 |---|---|---|
-| 1 | Supabase → Realtime → Settings → turn off "Allow public access" | Private order channel fully enforced |
 | 2 | Expo done (org `csbioplants`). Still needed: Firebase project for CS Bio Plants → `google-services.json` for `in.aurago.rider` (never commit it) | Push |
 | 3 | Test phones: one Xiaomi, one Oppo/Realme, one Vivo (Android 12–14) | Field testing |
 | 4 | Own domain: Supabase Custom Domain or Cloudflare proxy (Jio blocks Supabase) | Users on Jio |

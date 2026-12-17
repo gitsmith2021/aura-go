@@ -110,7 +110,12 @@ accepted|preparing|ready|picked_up → cancelled   (admin only, refund decided b
 - The service-role key is used **only** inside Edge Functions. Never in apps, never in the repo.
 - Secrets live in environment variables / Supabase secrets. Never commit `.env`.
 - Customer address and phone are visible to the rider only while the order is assigned to them (from acknowledgement until it is delivered or cancelled).
-- The Realtime channel `order:{order_id}` is **private**: only the order's customer, its assigned rider, that outlet's staff and admin may join; only the assigned rider may send. Clients must use `config: { private: true }`.
+- **Every Realtime channel is private** ("Allow public access" is off in Realtime settings). Clients must use `config: { private: true }` and call `realtime.setAuth()` first. Who may join:
+  - `order:{order_id}`: the order's customer, its assigned rider, that outlet's staff and admin; only the assigned rider may send.
+  - `checkout:{checkout_id}`: that checkout's customer.
+  - `rider:{rider_id}`: that rider.
+  - `board:{outlet_id}`: that outlet's staff and admin.
+  - A new channel needs a rule in `can_listen_topic()` (new migration) before it will connect.
 - Rider documents live in a private Storage bucket (`rider-docs`), readable only by that brand's merchant staff and admins, via signed URLs.
 
 ## Live tracking

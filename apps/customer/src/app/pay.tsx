@@ -65,12 +65,18 @@ export default function Pay() {
       const { data } = await sb().from('checkouts').select('status, order_id').eq('id', p.checkoutId).maybeSingle();
       if (data?.status === 'paid' && data.order_id) go(data.order_id as string);
     };
-    const ch = sb().channel(`checkout:${p.checkoutId}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'checkouts', filter: `id=eq.${p.checkoutId}` },
-        (msg) => { const r = msg.new as { status?: string; order_id?: string | null }; if (r.status === 'paid' && r.order_id) go(r.order_id); })
-      .subscribe();
+    // `checkout:{id}` is a private channel: only this checkout's customer may join.
+    const client = sb();
+    let ch: ReturnType<typeof client.channel> | null = null;
+    void client.realtime.setAuth().then(() => {
+      if (done) return;
+      ch = client.channel(`checkout:${p.checkoutId}`, { config: { private: true } })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'checkouts', filter: `id=eq.${p.checkoutId}` },
+          (msg) => { const r = msg.new as { status?: string; order_id?: string | null }; if (r.status === 'paid' && r.order_id) go(r.order_id); })
+        .subscribe();
+    });
     const poll = setInterval(() => { void check(); }, 4000);
-    return () => { done = true; clearInterval(poll); void sb().removeChannel(ch); };
+    return () => { done = true; clearInterval(poll); if (ch) void client.removeChannel(ch); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.checkoutId]);
 

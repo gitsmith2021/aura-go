@@ -31,14 +31,21 @@ export function useBoard(outletId: string | undefined) {
     if (!outletId) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const bump = () => { clearTimeout(timer); timer = setTimeout(() => reloadOrders.current(), 300); };
-    const channel = sb().channel(`board:${outletId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `outlet_id=eq.${outletId}` }, bump)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_assignments' }, bump)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'riders' }, () => reloadRiders.current())
-      .subscribe();
+    // `board:{outlet_id}` is a private channel: only this branch's staff and admins may join.
+    const client = sb();
+    let channel: ReturnType<typeof client.channel> | null = null;
+    let gone = false;
+    void client.realtime.setAuth().then(() => {
+      if (gone) return;
+      channel = client.channel(`board:${outletId}`, { config: { private: true } })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `outlet_id=eq.${outletId}` }, bump)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'delivery_assignments' }, bump)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'riders' }, () => reloadRiders.current())
+        .subscribe();
+    });
     // Safety net in case a realtime event is missed (flaky shop Wi-Fi).
     const poll = setInterval(() => reloadOrders.current(), 30000);
-    return () => { clearTimeout(timer); clearInterval(poll); void sb().removeChannel(channel); };
+    return () => { gone = true; clearTimeout(timer); clearInterval(poll); if (channel) void client.removeChannel(channel); };
   }, [outletId]);
 
   return { orders, riders };

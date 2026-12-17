@@ -90,7 +90,18 @@ Live rider position: the rider app broadcasts `{ lat, lng }` as event `location`
 
 **`order:{order_id}` is a private channel** (policies on `realtime.messages`): create it with `{ config: { private: true } }` after `supabase.realtime.setAuth()`.
 Join / listen: the order's customer, the assigned rider (after acknowledging, while the order is active), that outlet's staff, admin. Send: the assigned rider only.
-One-time dashboard step per project: **Realtime → Settings → turn off "Allow public access"**, otherwise public channels with any name still work.
+
+**All channels are private.** Every client channel uses `{ config: { private: true } }` after `realtime.setAuth()`. Joining is decided by policies on `realtime.messages`:
+
+| Channel | Used by | Who may join | Rule |
+|---|---|---|---|
+| `order:{order_id}` | customer order screen, rider tracking | above | `can_view_order` / `can_broadcast_order` |
+| `checkout:{checkout_id}` | customer payment screen (Postgres Changes on `checkouts`) | that checkout's customer | `can_listen_topic` |
+| `rider:{rider_id}` | rider app (Postgres Changes on assignments, orders, riders) | that rider | `can_listen_topic` |
+| `board:{outlet_id}` | merchant orders board (Postgres Changes) | that outlet's staff, admin | `can_listen_topic` |
+
+Postgres Changes on these channels are still filtered by table RLS. A new channel name needs a rule in `can_listen_topic()` (new migration), or it will be refused.
+Dashboard setting per project: **Realtime → Settings → "Allow public access" off** (done on staging 17 Dec 2026; repeat on production). Tests: `supabase/tests/private_channels.sql`.
 
 Riders' `status`, verification, phone and online flag can only change through `rider-admin` / rider RPCs (trigger `protect_rider_fields`).
 Images: public bucket `public-media` — `banners/…` (admin), `brands/{brand_id}/…` (that brand's owners).
